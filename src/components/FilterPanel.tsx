@@ -9,7 +9,6 @@ interface Props {
   allDistricts: string[];
 }
 
-// Generic multi-select dropdown
 function MultiSelect({
   label,
   icon,
@@ -44,65 +43,54 @@ function MultiSelect({
     : `已選 ${selected.length} 項`;
 
   const toggle = (v: string | number) => {
-    if (selected.includes(v)) {
-      onChange(selected.filter(s => s !== v));
-    } else {
-      onChange([...selected, v]);
-    }
+    if (selected.includes(v)) onChange(selected.filter(s => s !== v));
+    else onChange([...selected, v]);
   };
-
-  const selectAll = () => onChange([]);
 
   return (
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 bg-slate-800 border border-slate-600 text-slate-200 rounded-lg px-3 py-2 text-sm hover:border-cyan-500 transition-colors min-w-[120px] justify-between"
+        className="flex items-center gap-2 bg-white border border-slate-300 text-slate-700 rounded-lg px-3 py-2 text-sm hover:border-teal-500 hover:shadow-sm transition-all min-w-[130px] justify-between"
       >
         <span className="flex items-center gap-1.5">
           {icon}
           <span className="font-medium text-slate-400 text-xs">{label}：</span>
-          <span>{displayText}</span>
+          <span className="font-medium text-slate-700">{displayText}</span>
         </span>
         <ChevronDown
           size={14}
-          className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`text-slate-400 transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 z-50 bg-slate-800 border border-slate-600 rounded-lg shadow-xl min-w-[160px] max-h-72 overflow-y-auto">
+        <div className="absolute top-full mt-1 left-0 z-50 bg-white border border-slate-200 rounded-xl shadow-lg min-w-[170px] max-h-72 overflow-y-auto">
           <div
-            className="flex items-center gap-2 px-3 py-2 hover:bg-slate-700 cursor-pointer text-sm border-b border-slate-700"
-            onClick={selectAll}
+            className="flex items-center gap-2 px-3 py-2.5 hover:bg-teal-50 cursor-pointer text-sm border-b border-slate-100"
+            onClick={() => onChange([])}
           >
-            <div
-              className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
-                allSelected ? 'bg-cyan-500 border-cyan-500' : 'border-slate-500'
-              }`}
-            >
-              {allSelected && <span className="text-white text-xs">✓</span>}
+            <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+              allSelected ? 'bg-teal-500 border-teal-500' : 'border-slate-300'
+            }`}>
+              {allSelected && <span className="text-white text-[10px] font-bold">✓</span>}
             </div>
-            <span className="text-slate-200">全選</span>
+            <span className="text-slate-700 font-medium">全選</span>
           </div>
           {options.map(opt => {
             const checked = selected.includes(opt);
             return (
               <div
                 key={String(opt)}
-                className="flex items-center gap-2 px-3 py-2 hover:bg-slate-700 cursor-pointer text-sm"
+                className="flex items-center gap-2 px-3 py-2.5 hover:bg-teal-50 cursor-pointer text-sm"
                 onClick={() => toggle(opt)}
               >
-                <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
-                    checked ? 'bg-cyan-500 border-cyan-500' : 'border-slate-500'
-                  }`}
-                >
-                  {checked && <span className="text-white text-xs">✓</span>}
+                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
+                  checked ? 'bg-teal-500 border-teal-500' : 'border-slate-300'
+                }`}>
+                  {checked && <span className="text-white text-[10px] font-bold">✓</span>}
                 </div>
-                <span className="text-slate-200">
-                  {renderLabel ? renderLabel(opt) : String(opt)}
-                </span>
+                <span className="text-slate-700">{renderLabel ? renderLabel(opt) : String(opt)}</span>
               </div>
             );
           })}
@@ -114,22 +102,18 @@ function MultiSelect({
 
 export default function FilterPanel({ filters, setFilters, allYears, allDistricts }: Props) {
   const allMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
-  const clearFilters = () =>
-    setFilters({ years: [], months: [], districts: [] });
-
-  const hasFilters =
-    filters.years.length > 0 ||
-    filters.months.length > 0 ||
-    filters.districts.length > 0;
+  const hasFilters = filters.years.length > 0 || filters.months.length > 0 || filters.districts.length > 0;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-xs text-slate-500 font-medium">【篩選條件】</span>
+      <span className="text-xs text-slate-500 font-semibold tracking-wide">【篩選條件】<br/>
+        <span className="text-slate-400 font-normal">Filter Criteria</span>
+      </span>
+      <div className="w-px h-8 bg-slate-200" />
 
       <MultiSelect
         label="年度"
-        icon={<Calendar size={13} className="text-cyan-400" />}
+        icon={<Calendar size={13} className="text-teal-500" />}
         options={allYears}
         selected={filters.years}
         onChange={v => setFilters({ ...filters, years: v as number[] })}
@@ -153,8 +137,8 @@ export default function FilterPanel({ filters, setFilters, allYears, allDistrict
 
       {hasFilters && (
         <button
-          onClick={clearFilters}
-          className="flex items-center gap-1 px-3 py-2 text-xs text-slate-400 hover:text-rose-400 border border-slate-600 hover:border-rose-500 rounded-lg transition-colors"
+          onClick={() => setFilters({ years: [], months: [], districts: [] })}
+          className="flex items-center gap-1 px-3 py-2 text-xs text-slate-500 hover:text-red-500 border border-slate-300 hover:border-red-300 rounded-lg transition-colors bg-white"
         >
           <X size={13} />
           清除條件

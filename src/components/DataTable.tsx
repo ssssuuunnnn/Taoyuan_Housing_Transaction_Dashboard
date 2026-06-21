@@ -18,22 +18,17 @@ export default function DataTable({ filteredData, loading }: Props) {
   const searched = useMemo(() => {
     if (!search.trim()) return filteredData;
     const q = search.trim().toLowerCase();
-    return filteredData.filter(
-      r =>
-        String(r.year).includes(q) ||
-        String(r.month).includes(q) ||
-        r.district.toLowerCase().includes(q) ||
-        String(r.volume).includes(q)
+    return filteredData.filter(r =>
+      String(r.year).includes(q) || String(r.month).includes(q) ||
+      r.district.toLowerCase().includes(q) || String(r.volume).includes(q)
     );
   }, [filteredData, search]);
 
   const sorted = useMemo(() => {
     return [...searched].sort((a, b) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
-      if (typeof av === 'string' && typeof bv === 'string') {
+      const av = a[sortKey], bv = b[sortKey];
+      if (typeof av === 'string' && typeof bv === 'string')
         return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
-      }
       return sortDir === 'asc' ? (av as number) - (bv as number) : (bv as number) - (av as number);
     });
   }, [searched, sortKey, sortDir]);
@@ -43,17 +38,8 @@ export default function DataTable({ filteredData, loading }: Props) {
   const paged = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(key);
-      setSortDir('desc');
-    }
-    setPage(1);
-  };
-
-  const handleSearch = (v: string) => {
-    setSearch(v);
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('desc'); }
     setPage(1);
   };
 
@@ -71,10 +57,8 @@ export default function DataTable({ filteredData, loading }: Props) {
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
-    if (sortKey !== k) return <ArrowUpDown size={13} className="text-slate-500" />;
-    return sortDir === 'asc'
-      ? <ArrowUp size={13} className="text-cyan-400" />
-      : <ArrowDown size={13} className="text-cyan-400" />;
+    if (sortKey !== k) return <ArrowUpDown size={12} className="text-slate-400" />;
+    return sortDir === 'asc' ? <ArrowUp size={12} className="text-white" /> : <ArrowDown size={12} className="text-white" />;
   };
 
   const cols: { key: SortKey; label: string }[] = [
@@ -84,11 +68,10 @@ export default function DataTable({ filteredData, loading }: Props) {
     { key: 'volume', label: '買賣棟數' },
   ];
 
-  const pageNums = () => {
+  const pageNums = (): (number | '...')[] => {
     const pages: (number | '...')[] = [];
-    if (totalPages <= 7) {
-      for (let i = 1; i <= totalPages; i++) pages.push(i);
-    } else {
+    if (totalPages <= 7) { for (let i = 1; i <= totalPages; i++) pages.push(i); }
+    else {
       pages.push(1);
       if (safePage > 3) pages.push('...');
       for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) pages.push(i);
@@ -99,23 +82,24 @@ export default function DataTable({ filteredData, loading }: Props) {
   };
 
   return (
-    <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h3 className="text-slate-300 font-semibold">詳細數據清單</h3>
+    <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      {/* Table header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+        <h3 className="text-slate-700 font-semibold">【詳細數據清單】</h3>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="搜尋行政區..."
               value={search}
-              onChange={e => handleSearch(e.target.value)}
-              className="bg-slate-700 border border-slate-600 text-slate-200 rounded-lg pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-cyan-500 w-44"
+              onChange={e => { setSearch(e.target.value); setPage(1); }}
+              className="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30 w-44 transition-all"
             />
           </div>
           <button
             onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-cyan-600 border border-slate-600 hover:border-cyan-500 text-slate-300 hover:text-white rounded-lg text-sm transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm transition-colors font-medium shadow-sm"
           >
             <Download size={14} />
             匯出
@@ -124,10 +108,8 @@ export default function DataTable({ filteredData, loading }: Props) {
       </div>
 
       {loading ? (
-        <div className="animate-pulse space-y-2">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-10 bg-slate-700 rounded" />
-          ))}
+        <div className="p-5 animate-pulse space-y-2">
+          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-10 bg-slate-100 rounded" />)}
         </div>
       ) : sorted.length === 0 ? (
         <div className="py-16 text-center text-slate-400 text-sm">
@@ -138,15 +120,19 @@ export default function DataTable({ filteredData, loading }: Props) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-700">
+                <tr className="bg-slate-700">
                   {cols.map(c => (
                     <th
                       key={c.key}
-                      className="text-left py-3 px-4 text-slate-400 font-medium cursor-pointer hover:text-cyan-400 transition-colors select-none"
+                      className="text-left py-3 px-4 text-slate-200 font-semibold cursor-pointer hover:bg-slate-600 transition-colors select-none"
                       onClick={() => handleSort(c.key)}
                     >
                       <div className="flex items-center gap-1.5">
                         {c.label}
+                        {sortKey === c.key
+                          ? <span className="text-teal-300">({sortDir === 'asc' ? '▲' : '▼'})</span>
+                          : <span className="text-slate-500">( )</span>
+                        }
                         <SortIcon k={c.key} />
                       </div>
                     </th>
@@ -155,14 +141,11 @@ export default function DataTable({ filteredData, loading }: Props) {
               </thead>
               <tbody>
                 {paged.map((r, i) => (
-                  <tr
-                    key={i}
-                    className="border-b border-slate-700/50 hover:bg-slate-700/40 transition-colors"
-                  >
-                    <td className="py-3 px-4 text-slate-300">{r.year}</td>
-                    <td className="py-3 px-4 text-slate-300">{r.month}</td>
-                    <td className="py-3 px-4 text-slate-200 font-medium">{r.district}</td>
-                    <td className="py-3 px-4 text-cyan-400 font-semibold">{r.volume.toLocaleString()}</td>
+                  <tr key={i} className={`border-b border-slate-100 hover:bg-teal-50/60 transition-colors ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
+                    <td className="py-3 px-4 text-slate-600">{r.year}</td>
+                    <td className="py-3 px-4 text-slate-600">{r.month}</td>
+                    <td className="py-3 px-4 text-slate-700 font-medium">{r.district}</td>
+                    <td className="py-3 px-4 text-teal-700 font-semibold">{r.volume.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -170,40 +153,29 @@ export default function DataTable({ filteredData, loading }: Props) {
           </div>
 
           {/* Pagination */}
-          <div className="flex items-center justify-center gap-1 mt-4">
-            <button
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-              disabled={safePage === 1}
-              className="p-1.5 rounded hover:bg-slate-700 disabled:opacity-30 transition-colors text-slate-400"
-            >
+          <div className="flex items-center justify-center gap-1 py-4 border-t border-slate-100">
+            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
+              className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-30 transition-colors text-slate-500">
               <ChevronLeft size={16} />
             </button>
             {pageNums().map((p, i) =>
               p === '...' ? (
-                <span key={`e${i}`} className="px-2 text-slate-500 text-sm">...</span>
+                <span key={`e${i}`} className="px-2 text-slate-400 text-sm">...</span>
               ) : (
-                <button
-                  key={p}
-                  onClick={() => setPage(p as number)}
-                  className={`px-3 py-1 rounded text-sm transition-colors ${
-                    safePage === p
-                      ? 'bg-cyan-600 text-white'
-                      : 'text-slate-400 hover:bg-slate-700'
-                  }`}
-                >
+                <button key={p} onClick={() => setPage(p as number)}
+                  className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                    safePage === p ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}>
                   {p}
                 </button>
               )
             )}
-            <button
-              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-              disabled={safePage === totalPages}
-              className="p-1.5 rounded hover:bg-slate-700 disabled:opacity-30 transition-colors text-slate-400"
-            >
+            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
+              className="p-1.5 rounded-lg hover:bg-slate-100 disabled:opacity-30 transition-colors text-slate-500">
               <ChevronRight size={16} />
             </button>
           </div>
-          <div className="text-center text-slate-500 text-xs mt-2">
+          <div className="text-center text-slate-400 text-xs pb-3">
             共 {sorted.length.toLocaleString()} 筆，第 {safePage} / {totalPages} 頁
           </div>
         </>
